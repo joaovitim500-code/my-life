@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Life Assistant</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;overflow-x:hidden;background:#03060f}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif}
+
+/* ── AQUÁRIO LÍQUIDO ── */
+.bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg-deep{position:absolute;inset:0;background:linear-gradient(180deg,#020510 0%,#040d28 20%,#061840 40%,#082550 60%,#0a2f60 80%,#0c3570 100%)}
+/* ondas animadas */
+.wave{position:absolute;left:-10%;width:120%;height:260px;border-radius:50%;opacity:0.18;animation:wv var(--s) ease-in-out infinite alternate}
+@keyframes wv{0%{transform:translateY(0) scaleX(1)}100%{transform:translateY(var(--y)) scaleX(1.04)}}
+.w1{bottom:0;background:radial-gradient(ellipse 100% 60% at 50% 100%,rgba(40,120,255,0.5),transparent);--s:6s;--y:-18px;animation-delay:0s}
+.w2{bottom:30px;background:radial-gradient(ellipse 100% 55% at 50% 100%,rgba(20,90,200,0.4),transparent);--s:8s;--y:-24px;animation-delay:-2s}
+.w3{bottom:60px;background:radial-gradient(ellipse 100% 50% at 50% 100%,rgba(10,60,160,0.3),transparent);--s:10s;--y:-14px;animation-delay:-4s}
+/* raios de luz subaquática */
+.light-ray{position:absolute;top:0;width:2px;opacity:0;background:linear-gradient(180deg,rgba(120,200,255,0.35) 0%,transparent 80%);border-radius:99px;animation:ray var(--rs) ease-in-out infinite}
+@keyframes ray{0%,100%{opacity:0;transform:scaleX(1)}40%,60%{opacity:1;transform:scaleX(3)}}
+/* bolhas */
+.bubble{position:absolute;border-radius:50%;border:1px solid rgba(140,210,255,0.3);background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.15),transparent);animation:rise var(--rb) ease-in infinite;bottom:-60px}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0.8}50%{transform:translateY(-45vh) translateX(var(--rx));opacity:0.5}100%{transform:translateY(-90vh) translateX(0);opacity:0}}
+/* colunas gregas translúcidas */
+.col{position:absolute;bottom:0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,rgba(150,190,240,0.08) 0%,rgba(100,150,220,0.15) 100%);border:0.5px solid rgba(150,200,255,0.1)}
+.col::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 6px,rgba(150,200,255,0.04) 6px,rgba(150,200,255,0.04) 7px);border-radius:5px 5px 0 0}
+/* partículas */
+.particle{position:absolute;border-radius:50%;background:rgba(180,230,255,0.6);animation:float var(--pf) ease-in-out infinite alternate}
+@keyframes float{0%{transform:translateY(0)}100%{transform:translateY(var(--py))}}
+
+/* ── LAYOUT ── */
+.scroll{position:relative;z-index:1;padding:0 0 90px;max-width:430px;margin:0 auto}
+.nav-tabs{display:flex;gap:6px;padding:52px 14px 10px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:10;background:linear-gradient(180deg,rgba(2,5,15,0.94) 75%,transparent)}
+.nav-tabs::-webkit-scrollbar{display:none}
+.ntab{padding:7px 15px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:0.5px solid rgba(100,180,255,0.2);background:rgba(10,30,80,0.4);color:rgba(120,180,255,0.5);transition:all .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);flex-shrink:0}
+.ntab.on{background:rgba(30,90,200,0.35);border-color:rgba(80,180,255,0.5);color:#fff}
+.screen{display:none;padding:10px 14px}
+.screen.on{display:block}
+
+/* ── CARD AQUÁRIO ── */
+.card{background:rgba(10,40,100,0.28);border:0.5px solid rgba(100,180,255,0.18);border-radius:24px;padding:18px 18px 16px;margin-bottom:10px;backdrop-filter:blur(32px) saturate(200%) brightness(1.1);-webkit-backdrop-filter:blur(32px) saturate(200%) brightness(1.1);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(160,220,255,0.35),transparent)}
+.card::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(60,140,255,0.15),transparent)}
+.sec-label{font-size:10px;letter-spacing:.12em;color:rgba(100,180,255,0.5);text-transform:lowercase;margin-bottom:7px}
+.sec-title{font-size:20px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:4px;text-shadow:0 0 30px rgba(80,160,255,0.3)}
+.sec-sub{font-size:12px;color:rgba(140,200,255,0.4);line-height:1.5}
+.divider{height:.5px;background:rgba(80,160,255,0.12);margin:13px 0}
+
+/* ── CHECKLIST ── */
+.check-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:.5px solid rgba(80,160,255,0.07);cursor:pointer;user-select:none}
+.check-row:last-of-type{border-bottom:none}
+.chk{width:21px;height:21px;border-radius:50%;border:1.5px solid rgba(100,180,255,0.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;background:rgba(20,60,140,0.2)}
+.chk.done{background:rgba(60,200,140,0.2);border-color:rgba(80,220,150,0.6)}
+.chk.done::after{content:'';width:5px;height:9px;border:1.5px solid #7dffc0;border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px);display:block}
+.chk-txt{font-size:13px;color:rgba(210,235,255,0.88);flex:1;font-weight:500;transition:all .2s}
+.chk-txt.done{color:rgba(100,160,255,0.3);text-decoration:line-through}
+.chk-tag{font-size:10px;color:rgba(100,180,255,0.45);padding:2px 8px;background:rgba(40,100,255,0.1);border:.5px solid rgba(60,140,255,0.15);border-radius:99px;white-space:nowrap}
+.prog-bar{height:3px;background:rgba(40,100,255,0.12);border-radius:99px;overflow:hidden;margin-top:14px}
+.prog-fill{height:100%;background:linear-gradient(90deg,rgba(60,200,140,.8),rgba(80,230,180,1));border-radius:99px;transition:width .35s;width:0%}
+.prog-txt{font-size:11px;color:rgba(100,180,255,0.35);margin-top:5px}
+
+/* ── REMÉDIOS ── */
+.med-card{background:rgba(20,60,160,0.2);border:.5px solid rgba(80,160,255,0.15);border-radius:16px;padding:14px;margin-bottom:8px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.med-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.med-name{font-size:14px;font-weight:700;color:#fff}
+.med-tag{font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(60,140,255,0.15);border:.5px solid rgba(80,160,255,0.2);color:rgba(140,210,255,.9)}
+.med-info{font-size:11px;color:rgba(120,180,255,0.45);margin-bottom:10px}
+.med-btn{width:100%;padding:9px;border-radius:12px;font-size:12px;font-weight:700;background:rgba(40,100,255,0.12);border:.5px solid rgba(80,160,255,0.25);color:rgba(150,215,255,.9);cursor:pointer;transition:all .2s}
+.med-btn.taken{background:rgba(60,200,130,0.15);border-color:rgba(80,220,150,.3);color:rgba(100,240,170,.9)}
+.med-alert{background:rgba(200,150,30,0.1);border:.5px solid rgba(220,170,40,0.2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:12px;color:rgba(240,200,90,.75);line-height:1.5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+/* ── STATS ── */
+.stat2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sbox{background:rgba(20,60,160,0.2);border:.5px solid rgba(80,160,255,0.12);border-radius:14px;padding:13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sbox .sl{font-size:10px;color:rgba(100,180,255,0.4);margin-bottom:5px}
+.sbox .sv{font-size:20px;font-weight:700;color:#fff;line-height:1.1}
+.sbox .su{font-size:11px;color:rgba(100,180,255,0.4)}
+
+/* ── FINANÇAS ── */
+.tipo-row{display:flex;gap:6px;margin-bottom:10px}
+.tipo-btn{flex:1;padding:9px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer;border:.5px solid rgba(80,160,255,0.18);background:rgba(20,60,160,0.15);color:rgba(140,200,255,.5);text-align:center;transition:all .2s}
+.tipo-btn.sel-s{background:rgba(220,80,60,0.2);border-color:rgba(240,100,80,.4);color:rgba(255,150,130,.9)}
+.tipo-btn.sel-e{background:rgba(60,200,120,0.2);border-color:rgba(80,220,140,.4);color:rgba(100,240,160,.9)}
+.tipo-btn.sel-p{background:rgba(220,170,30,0.2);border-color:rgba(240,190,50,.3);color:rgba(255,215,80,.9)}
+.qcat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.qcat{padding:10px 6px;border-radius:14px;text-align:center;cursor:pointer;border:.5px solid rgba(80,160,255,0.12);background:rgba(20,60,160,0.12);transition:all .2s;user-select:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.qcat.sel{border-color:rgba(80,200,255,0.5);background:rgba(40,120,255,0.2)}
+.qcat .qci{font-size:20px;display:block;margin-bottom:3px}
+.qcat .qcl{font-size:10px;color:rgba(160,215,255,.7);font-weight:600}
+.qval-row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.qval-btn{flex:1;min-width:60px;padding:9px 6px;border-radius:11px;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.15);color:rgba(140,210,255,.75);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s}
+.qval-btn.sel{background:rgba(40,120,255,0.25);border-color:rgba(80,200,255,0.45);color:#fff}
+.finput{width:100%;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.2);border-radius:11px;padding:10px 13px;font-size:14px;color:#fff;outline:none;margin-bottom:8px}
+.finput::placeholder{color:rgba(100,180,255,0.3)}
+.fadd-btn{width:100%;padding:12px;background:rgba(40,120,255,0.2);border:.5px solid rgba(80,180,255,0.3);border-radius:13px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fin-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:.5px solid rgba(80,160,255,0.07)}
+.fin-row:last-child{border-bottom:none}
+.fin-left{flex:1}
+.fin-desc{font-size:13px;color:rgba(210,235,255,.85);font-weight:500}
+.fin-cat{font-size:10px;color:rgba(100,180,255,0.4);margin-top:1px}
+.fin-val{font-weight:700;font-size:14px;white-space:nowrap;margin-left:8px}
+.fin-val.neg{color:rgba(255,110,90,.9)}.fin-val.pos{color:rgba(90,220,150,.9)}.fin-val.par{color:rgba(255,200,70,.9)}
+
+/* ── INVESTIMENTOS ── */
+.inv-total{text-align:center;padding:16px 0 8px}
+.inv-total-num{font-size:38px;font-weight:700;color:#fff;text-shadow:0 0 30px rgba(80,180,255,0.4)}
+.inv-total-lbl{font-size:12px;color:rgba(100,180,255,0.4);margin-top:3px}
+.inv-cat{background:rgba(20,60,160,0.2);border:.5px solid rgba(80,160,255,0.15);border-radius:16px;padding:14px;margin-bottom:8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.inv-cat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.inv-cat-left{display:flex;align-items:center;gap:10px}
+.inv-icon{font-size:22px}
+.inv-name{font-size:14px;font-weight:700;color:#fff}
+.inv-sub{font-size:11px;color:rgba(100,180,255,0.4);margin-top:1px}
+.inv-val{font-size:16px;font-weight:700;color:rgba(100,220,170,.9)}
+.inv-bar{height:4px;background:rgba(40,100,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.inv-fill{height:100%;border-radius:99px;transition:width .4s}
+.inv-actions{display:flex;gap:6px}
+.inv-inp{flex:1;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.18);border-radius:10px;padding:8px 11px;font-size:13px;color:#fff;outline:none}
+.inv-inp::placeholder{color:rgba(100,180,255,0.28)}
+.inv-add-btn{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:.5px solid rgba(80,180,255,0.25);background:rgba(40,120,255,0.15);color:rgba(140,210,255,.9);white-space:nowrap}
+.inv-rem-btn{padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:.5px solid rgba(255,100,80,0.2);background:rgba(200,60,40,0.1);color:rgba(255,140,120,.8)}
+.inv-chart{margin:14px 0 6px}
+.inv-chart-bars{display:flex;gap:4px;align-items:flex-end;height:60px}
+.inv-bar-col{flex:1;border-radius:4px 4px 0 0;transition:height .4s;min-height:4px;cursor:pointer}
+.inv-bar-lbl{font-size:9px;color:rgba(100,180,255,0.4);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden}
+
+/* ── CORPO ── */
+.peso-big{font-size:52px;font-weight:700;color:#fff;text-align:center;line-height:1;margin:6px 0 2px;text-shadow:0 0 30px rgba(80,160,255,0.3)}
+.peso-sub{font-size:12px;color:rgba(100,180,255,0.4);text-align:center;margin-bottom:14px}
+.evol-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.evol-day{aspect-ratio:1;border-radius:6px;background:rgba(20,60,160,0.15);border:.5px solid rgba(60,130,255,0.1);display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(100,180,255,0.3);cursor:pointer;transition:all .2s}
+.evol-day.done{background:rgba(60,200,120,0.2);border-color:rgba(80,220,140,.35);color:rgba(100,240,160,.9)}
+.evol-day.today-d{border-color:rgba(80,180,255,0.6);color:rgba(140,210,255,.9)}
+
+/* ── NUTRIÇÃO ── */
+.cal-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px}
+.cal-num{font-size:44px;font-weight:700;color:#fff;margin-top:-116px;text-align:center;line-height:1}
+.cal-sub{font-size:11px;color:rgba(100,180,255,0.4);text-align:center;margin-top:3px;margin-bottom:14px}
+.refeicao-block{margin-bottom:10px;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.1);border-radius:16px;padding:13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ref-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ref-name{font-size:13px;font-weight:700;color:rgba(210,235,255,.9)}
+.ref-total{font-size:13px;font-weight:700;color:rgba(255,195,70,.9)}
+.ref-ia-row{display:flex;gap:7px}
+.ref-ia-inp{flex:1;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.18);border-radius:11px;padding:9px 12px;font-size:13px;color:#fff;outline:none}
+.ref-ia-inp::placeholder{color:rgba(100,180,255,0.28)}
+.ref-ia-btn{padding:9px 13px;background:rgba(200,150,20,0.15);border:.5px solid rgba(220,170,30,0.25);border-radius:11px;color:rgba(255,205,80,.9);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ref-item{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid rgba(80,160,255,0.06);color:rgba(160,210,255,.7)}
+.ref-item:last-child{border-bottom:none}
+.ref-item .rik{color:rgba(255,195,70,.8);font-weight:600}
+.ia-loading{font-size:12px;color:rgba(100,180,255,0.4);padding:6px 0;text-align:center}
+.agua-big{font-size:48px;font-weight:700;color:#fff;text-align:center;line-height:1;margin:6px 0 2px;text-shadow:0 0 30px rgba(80,180,255,0.4)}
+.agua-sub{font-size:12px;color:rgba(100,180,255,0.4);text-align:center;margin-bottom:14px}
+.agua-grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:14px}
+.agua-cup{width:38px;height:38px;border-radius:11px;background:rgba(20,80,200,0.12);border:.5px solid rgba(60,160,255,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all .2s;user-select:none}
+.agua-cup.filled{background:rgba(40,140,255,0.3);border-color:rgba(80,200,255,0.5)}
+.agua-btn-row{display:flex;gap:8px}
+.agua-btn{flex:1;padding:10px;border-radius:12px;background:rgba(20,80,200,0.12);border:.5px solid rgba(60,160,255,0.2);color:rgba(140,215,255,.9);font-size:12px;font-weight:700;cursor:pointer}
+
+/* ── TEMPO ── */
+.tempo-big{font-size:56px;font-weight:700;color:#fff;line-height:1;margin-bottom:2px;text-shadow:0 0 40px rgba(80,160,255,0.4)}
+.tempo-desc{font-size:14px;color:rgba(140,205,255,.55);margin-bottom:12px}
+
+/* ── CHAT ── */
+.chat-msgs{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.m-ai{align-self:flex-start;background:rgba(20,60,160,0.25);border:.5px solid rgba(80,160,255,0.15);border-radius:17px 17px 17px 4px;padding:11px 14px;max-width:92%;font-size:13px;color:rgba(210,235,255,.9);line-height:1.6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.m-user{align-self:flex-end;background:linear-gradient(135deg,rgba(40,100,220,0.35),rgba(80,150,255,0.25));border:.5px solid rgba(80,180,255,0.3);border-radius:17px 17px 4px 17px;padding:11px 14px;max-width:85%;font-size:13px;color:#fff;line-height:1.6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.m-load{align-self:flex-start;background:rgba(20,60,160,0.25);border:.5px solid rgba(80,160,255,0.12);border-radius:17px 17px 17px 4px;padding:12px 15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:rgba(120,190,255,0.6);margin:0 2px;animation:bb 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.qb-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.qb{padding:6px 12px;border-radius:99px;font-size:11px;background:rgba(20,70,180,0.18);border:.5px solid rgba(80,160,255,0.18);color:rgba(150,215,255,.7);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cinp-row{display:flex;gap:7px;align-items:center}
+.cinp-row input{flex:1;background:rgba(20,60,160,0.15);border:.5px solid rgba(80,160,255,0.18);border-radius:99px;padding:10px 16px;font-size:13px;color:#fff;outline:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cinp-row input::placeholder{color:rgba(100,180,255,0.28)}
+.csend{width:36px;height:36px;border-radius:50%;background:rgba(40,120,220,0.3);border:.5px solid rgba(80,200,255,0.3);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(2,8,25,0.88);border-top:.5px solid rgba(60,140,255,0.15);display:flex;justify-content:space-around;padding:8px 0 20px;z-index:20;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.bi{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:0 6px}
+.bi span{font-size:18px}
+.bi p{font-size:9px;color:rgba(100,180,255,0.4);font-weight:600}
+.bi.on p{color:#fff}
+
+/* ── META CARD ── */
+.meta-card{background:rgba(20,60,160,0.18);border:.5px solid rgba(80,160,255,0.12);border-radius:16px;padding:14px;margin-bottom:8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.meta-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.meta-name{font-size:13px;font-weight:700;color:#fff}
+.meta-pct{font-size:13px;font-weight:700;color:rgba(80,200,255,.9)}
+.meta-bar{height:5px;background:rgba(40,100,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.meta-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(60,160,255,.7),rgba(100,220,255,.9));transition:width .4s}
+.meta-detail{font-size:11px;color:rgba(100,180,255,0.4)}
+.madd-row{display:flex;gap:6px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- AQUÁRIO BACKGROUND -->
+<div class="bg-wrap">
+  <div class="bg-deep"></div>
+
+  <!-- Ondas -->
+  <div class="wave w1"></div>
+  <div class="wave w2"></div>
+  <div class="wave w3"></div>
+
+  <!-- Raios de luz -->
+  <div id="rays"></div>
+
+  <!-- Colunas gregas -->
+  <div class="col" style="width:48px;left:5%;height:70%;opacity:.5"></div>
+  <div class="col" style="width:38px;left:19%;height:56%;opacity:.35"></div>
+  <div class="col" style="width:54px;left:47%;height:76%;opacity:.42"></div>
+  <div class="col" style="width:36px;right:13%;height:60%;opacity:.32"></div>
+  <div class="col" style="width:44px;right:2%;height:66%;opacity:.48"></div>
+
+  <!-- Bolhas -->
+  <div id="bubbles"></div>
+
+  <!-- Partículas flutuantes -->
+  <div id="particles"></div>
+</div>
+
+<div class="scroll">
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="sw('rotina')">🌅 Rotina</button>
+    <button class="ntab" onclick="sw('remedios')">💊 Remédios</button>
+    <button class="ntab" onclick="sw('financas')">💰 Finanças</button>
+    <button class="ntab" onclick="sw('investimentos')">📈 Investimentos</button>
+    <button class="ntab" onclick="sw('corpo')">💪 Corpo</button>
+    <button class="ntab" onclick="sw('nutri')">🥗 Nutrição</button>
+    <button class="ntab" onclick="sw('tempo')">🌤 Tempo</button>
+    <button class="ntab" onclick="sw('chat')">✦ Claude</button>
+  </div>
+
+  <!-- ── ROTINA ── -->
+  <div class="screen on" id="sc-rotina">
+    <div class="card" style="margin-top:10px">
+      <div class="sec-label">rotina</div>
+      <div class="sec-title" id="rTitle">Bom dia, Vitor</div>
+      <div class="sec-sub" id="rSub">0 de 11 itens concluídos</div>
+      <div class="divider"></div>
+      <div class="sec-label" style="margin-bottom:5px">manhã</div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Beber água</span><span class="chk-tag">ao acordar</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Jardiance + Creatina</span><span class="chk-tag">7h30</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Amoxilina</span><span class="chk-tag">9h50</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Prednisona</span><span class="chk-tag">11h</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">3 prioridades do dia</span><span class="chk-tag">5 min</span></div>
+      <div class="divider"></div>
+      <div class="sec-label" style="margin-bottom:5px">tarde / noite</div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Amoxilina</span><span class="chk-tag">21h50</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Prednisona</span><span class="chk-tag">23h</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Registrar refeições</span><span class="chk-tag">calorias</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Bater meta de água</span><span class="chk-tag">2500ml</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">1 coisa boa do dia</span><span class="chk-tag">2 min</span></div>
+      <div class="check-row" onclick="ck(this)"><div class="chk"></div><span class="chk-txt">Parar telas</span><span class="chk-tag">30 min antes</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+      <div class="prog-txt" id="pTxt">0 de 11 concluídos</div>
+    </div>
+  </div>
+
+  <!-- ── REMÉDIOS ── -->
+  <div class="screen" id="sc-remedios">
+    <div style="margin-top:10px">
+      <div class="med-alert">⚠️ Configure alarmes reais no Relógio do iPhone — alarme não silencia sozinho.</div>
+      <div class="med-card"><div class="med-top"><span class="med-name">Jardiance</span><span class="med-tag">7h30 · 1x ao dia</span></div><div class="med-info">Com ou sem comida · Controle glicêmico</div><button class="med-btn" id="mb-jardiance" onclick="takeMed('jardiance')">Marcar como tomado</button></div>
+      <div class="med-card"><div class="med-top"><span class="med-name">Creatina</span><span class="med-tag">7h30 · 1x ao dia</span></div><div class="med-info">Com água · Suplemento muscular</div><button class="med-btn" id="mb-creatina" onclick="takeMed('creatina')">Marcar como tomado</button></div>
+      <div class="med-card"><div class="med-top"><span class="med-name">Amoxilina</span><span class="med-tag">9h50 e 21h50 · 12h/12h</span></div><div class="med-info">Antibiótico · Tomar com comida</div><div style="display:flex;gap:8px"><button class="med-btn" id="mb-amox1" onclick="takeMed('amox1')" style="flex:1">Manhã (9h50)</button><button class="med-btn" id="mb-amox2" onclick="takeMed('amox2')" style="flex:1">Noite (21h50)</button></div></div>
+      <div class="med-card"><div class="med-top"><span class="med-name">Prednisona</span><span class="med-tag">11h e 23h · 12h/12h</span></div><div class="med-info">Corticoide · Tomar com comida</div><div style="display:flex;gap:8px"><button class="med-btn" id="mb-pred1" onclick="takeMed('pred1')" style="flex:1">Manhã (11h)</button><button class="med-btn" id="mb-pred2" onclick="takeMed('pred2')" style="flex:1">Noite (23h)</button></div></div>
+    </div>
+  </div>
+
+  <!-- ── FINANÇAS ── -->
+  <div class="screen" id="sc-financas">
+    <div style="margin-top:10px">
+      <div class="stat2">
+        <div class="sbox"><div class="sl">Saldo do mês</div><div class="sv" id="fSaldo">R$ 0,00</div></div>
+        <div class="sbox"><div class="sl">Total saídas</div><div class="sv" id="fGastos" style="color:rgba(255,120,100,.9)">R$ 0,00</div></div>
+      </div>
+      <div class="stat2">
+        <div class="sbox"><div class="sl">Entradas</div><div class="sv" id="fEntradas" style="color:rgba(80,220,140,.9)">R$ 0,00</div></div>
+        <div class="sbox"><div class="sl">Parcelas ativas</div><div class="sv" id="fParcelas" style="color:rgba(255,200,70,.9)">0</div></div>
+      </div>
+      <div class="card">
+        <div class="sec-label">lançamento rápido</div>
+        <div class="tipo-row">
+          <div class="tipo-btn sel-s" id="tipo-saida" onclick="selTipo('saida')">↗ Saída</div>
+          <div class="tipo-btn" id="tipo-entrada" onclick="selTipo('entrada')">↙ Entrada</div>
+          <div class="tipo-btn" id="tipo-parcela" onclick="selTipo('parcela')">🔁 Parcela</div>
+        </div>
+        <div class="sec-label">categoria</div>
+        <div class="qcat-grid">
+          <div class="qcat sel" id="qc-mercado" onclick="selCat('mercado')"><span class="qci">🛒</span><span class="qcl">Mercado</span></div>
+          <div class="qcat" id="qc-restaurante" onclick="selCat('restaurante')"><span class="qci">🍽</span><span class="qcl">Restaurante</span></div>
+          <div class="qcat" id="qc-transporte" onclick="selCat('transporte')"><span class="qci">🚗</span><span class="qcl">Transporte</span></div>
+          <div class="qcat" id="qc-saude" onclick="selCat('saude')"><span class="qci">💊</span><span class="qcl">Saúde</span></div>
+          <div class="qcat" id="qc-lazer" onclick="selCat('lazer')"><span class="qci">🎮</span><span class="qcl">Lazer</span></div>
+          <div class="qcat" id="qc-outros" onclick="selCat('outros')"><span class="qci">📦</span><span class="qcl">Outros</span></div>
+        </div>
+        <div class="sec-label">valor</div>
+        <div class="qval-row">
+          <div class="qval-btn" onclick="selVal(20)">R$20</div>
+          <div class="qval-btn" onclick="selVal(50)">R$50</div>
+          <div class="qval-btn" onclick="selVal(100)">R$100</div>
+          <div class="qval-btn" onclick="selVal(200)">R$200</div>
+          <div class="qval-btn" onclick="selVal(500)">R$500</div>
+        </div>
+        <input class="finput" id="fValCustom" type="number" placeholder="Ou digite o valor (R$)" oninput="selValCustom()">
+        <div id="fParcelasRow" style="display:none"><input class="finput" id="fParcelasN" type="number" placeholder="Número de parcelas" style="margin-top:0"></div>
+        <button class="fadd-btn" onclick="addFin()">+ Adicionar</button>
+      </div>
+      <div class="card">
+        <div class="sec-label">movimentações</div>
+        <div id="fLista"><div style="font-size:12px;color:rgba(100,180,255,0.3);padding:6px 0">Nenhuma movimentação ainda.</div></div>
+      </div>
+      <div class="card">
+        <div class="sec-label">meta de viagem</div>
+        <div class="meta-card">
+          <div class="meta-top"><span class="meta-name">🏖 Viagem</span><span class="meta-pct" id="mpct-viagem">0%</span></div>
+          <div class="meta-bar"><div class="meta-fill" id="mfill-viagem" style="width:0%"></div></div>
+          <div class="meta-detail">Meta: R$ 5.000 · Guardado: R$ <span id="matual-viagem">0,00</span></div>
+          <div class="madd-row">
+            <input class="finput" id="madd-viagem" type="number" placeholder="Adicionar (R$)" style="margin:0;flex:1">
+            <button class="fadd-btn" onclick="addMeta('viagem',5000)" style="width:auto;padding:10px 16px">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INVESTIMENTOS ── -->
+  <div class="screen" id="sc-investimentos">
+    <div style="margin-top:10px">
+      <div class="card">
+        <div class="sec-label">patrimônio total investido</div>
+        <div class="inv-total">
+          <div class="inv-total-num" id="invTotal">R$ 0,00</div>
+          <div class="inv-total-lbl">em <span id="invQtd">0</span> categorias</div>
+        </div>
+        <div class="inv-chart">
+          <div class="sec-label" style="margin-bottom:8px">distribuição</div>
+          <div class="inv-chart-bars" id="invChart"></div>
+        </div>
+      </div>
+
+      <div id="invCats"></div>
+    </div>
+  </div>
+
+  <!-- ── CORPO ── -->
+  <div class="screen" id="sc-corpo">
+    <div style="margin-top:10px">
+      <div class="card">
+        <div class="sec-label">peso atual</div>
+        <div class="peso-big" id="pesoAtual">— kg</div>
+        <div class="peso-sub">Meta: <span id="pesoMetaLbl">75</span> kg · Faltam <span id="pesoFalta">—</span> kg</div>
+        <div style="display:flex;gap:7px;margin-top:12px">
+          <input class="finput" id="pesoInp" type="number" step="0.1" placeholder="Peso de hoje (kg)" style="margin:0;flex:1">
+          <button class="fadd-btn" onclick="savePeso()" style="width:auto;padding:10px 16px">Salvar</button>
+        </div>
+        <div class="divider"></div>
+        <div class="sec-label">meta de peso</div>
+        <div style="display:flex;gap:7px">
+          <input class="finput" id="pesoMetaInp" type="number" step="0.1" placeholder="Meta (kg)" style="margin:0;flex:1">
+          <button class="fadd-btn" onclick="savePesoMeta()" style="width:auto;padding:10px 16px">Definir</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-label">evolução de treinos — 4 semanas</div>
+        <div class="evol-grid" id="evolGrid"></div>
+        <div style="display:flex;gap:12px;margin-top:8px;font-size:11px;color:rgba(100,180,255,0.4)"><span>🟢 Treinou</span><span>⬜ Não treinou</span></div>
+      </div>
+      <div class="card">
+        <div class="sec-label">registrar treino de hoje</div>
+        <div style="display:flex;gap:7px">
+          <input class="finput" id="treinoDesc" placeholder="Ex: musculação, corrida 5km..." style="margin:0;flex:1">
+          <button class="fadd-btn" onclick="addTreino()" style="width:auto;padding:10px 16px">✓</button>
+        </div>
+        <div id="treinoLog" style="margin-top:10px;font-size:12px;color:rgba(100,180,255,0.4)">Nenhum treino registrado hoje.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── NUTRIÇÃO ── -->
+  <div class="screen" id="sc-nutri">
+    <div style="margin-top:10px">
+      <div class="card">
+        <div class="sec-label">calorias do dia</div>
+        <div class="cal-ring-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140" style="display:block;margin:0 auto">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(40,100,255,0.12)" stroke-width="5"/>
+            <circle id="calArc" cx="70" cy="70" r="58" fill="none" stroke="rgba(255,175,40,0.8)" stroke-width="5" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset .5s"/>
+          </svg>
+          <div class="cal-num"><span id="calTotal">0</span><span style="font-size:18px;color:rgba(255,195,60,.5)"> kcal</span></div>
+          <div class="cal-sub">meta: <span id="calMeta">2000</span> kcal · faltam <span id="calFalta">2000</span></div>
+        </div>
+        <div style="display:flex;gap:7px">
+          <input class="finput" id="calMetaInp" type="number" placeholder="Definir meta kcal/dia" style="margin:0;flex:1">
+          <button class="fadd-btn" onclick="setCalMeta()" style="width:auto;padding:10px 14px">Definir</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-label">✦ descreva o que comeu — a ia calcula</div>
+        <div class="refeicao-block">
+          <div class="ref-header"><span class="ref-name">☀️ Café da manhã</span><span class="ref-total" id="rt-cafe">0 kcal</span></div>
+          <div class="ref-ia-row"><input class="ref-ia-inp" id="ri-cafe" placeholder="Ex: 2 ovos, pão integral, café com leite"><button class="ref-ia-btn" onclick="iaCalc('cafe')">✦ Calcular</button></div>
+          <div id="ritems-cafe"></div>
+        </div>
+        <div class="refeicao-block">
+          <div class="ref-header"><span class="ref-name">🌤 Almoço</span><span class="ref-total" id="rt-almoco">0 kcal</span></div>
+          <div class="ref-ia-row"><input class="ref-ia-inp" id="ri-almoco" placeholder="Ex: arroz, feijão, frango, salada"><button class="ref-ia-btn" onclick="iaCalc('almoco')">✦ Calcular</button></div>
+          <div id="ritems-almoco"></div>
+        </div>
+        <div class="refeicao-block">
+          <div class="ref-header"><span class="ref-name">🌥 Lanche</span><span class="ref-total" id="rt-lanche">0 kcal</span></div>
+          <div class="ref-ia-row"><input class="ref-ia-inp" id="ri-lanche" placeholder="Ex: whey, banana, iogurte"><button class="ref-ia-btn" onclick="iaCalc('lanche')">✦ Calcular</button></div>
+          <div id="ritems-lanche"></div>
+        </div>
+        <div class="refeicao-block">
+          <div class="ref-header"><span class="ref-name">🌙 Jantar</span><span class="ref-total" id="rt-jantar">0 kcal</span></div>
+          <div class="ref-ia-row"><input class="ref-ia-inp" id="ri-jantar" placeholder="Ex: salmão, batata doce, brócolis"><button class="ref-ia-btn" onclick="iaCalc('jantar')">✦ Calcular</button></div>
+          <div id="ritems-jantar"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-label">água</div>
+        <div class="agua-big" id="aguaML">0 ml</div>
+        <div class="agua-sub">Meta: 2500 ml · <span id="aguaPct">0%</span></div>
+        <div class="agua-grid" id="aguaGrid"></div>
+        <div class="agua-btn-row">
+          <button class="agua-btn" onclick="addAgua(250)">+ 250ml</button>
+          <button class="agua-btn" onclick="addAgua(500)">+ 500ml</button>
+          <button class="agua-btn" onclick="resetAgua()" style="flex:0.5;color:rgba(255,110,90,.7)">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TEMPO ── -->
+  <div class="screen" id="sc-tempo">
+    <div style="margin-top:10px">
+      <div class="card">
+        <div class="sec-label" id="tempoCity">Localizando...</div>
+        <div class="tempo-big" id="tempoTemp">--°</div>
+        <div class="tempo-desc" id="tempoDesc">Carregando...</div>
+        <div class="divider"></div>
+        <div id="tempoExtra" style="font-size:13px;color:rgba(130,200,255,0.5);line-height:2.2"></div>
+      </div>
+      <div class="card"><button class="fadd-btn" onclick="getWeather()">🔄 Atualizar previsão</button></div>
+    </div>
+  </div>
+
+  <!-- ── CHAT ── -->
+  <div class="screen" id="sc-chat">
+    <div style="margin-top:10px">
+      <div class="card">
+        <div class="sec-label">assistente ia</div>
+        <div class="sec-title">Perguntar ao Claude</div>
+        <div class="sec-sub">Rotina · saúde · alimentação · finanças · treino</div>
+        <div class="divider"></div>
+        <div class="qb-row">
+          <button class="qb" onclick="qSend('Qual minha rotina ideal de manhã?')">Rotina</button>
+          <button class="qb" onclick="qSend('O que comer hoje para perder peso?')">Alimentação</button>
+          <button class="qb" onclick="qSend('Treino de 30min em casa para perder peso')">Treino</button>
+          <button class="qb" onclick="qSend('Como organizar melhor minhas finanças?')">Finanças</button>
+          <button class="qb" onclick="qSend('Melhores investimentos para iniciante em 2025')">Investir</button>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="m-ai">Olá, Vitor! Me pergunte sobre rotina, saúde, alimentação, finanças, investimentos ou treino.</div>
+        </div>
+        <div class="cinp-row">
+          <input type="text" id="chatIn" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="csend" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <div class="bi on" id="bn-rotina" onclick="sw('rotina')"><span>🌅</span><p>Rotina</p></div>
+  <div class="bi" id="bn-remedios" onclick="sw('remedios')"><span>💊</span><p>Remédios</p></div>
+  <div class="bi" id="bn-financas" onclick="sw('financas')"><span>💰</span><p>Finanças</p></div>
+  <div class="bi" id="bn-investimentos" onclick="sw('investimentos')"><span>📈</span><p>Invest.</p></div>
+  <div class="bi" id="bn-corpo" onclick="sw('corpo')"><span>💪</span><p>Corpo</p></div>
+  <div class="bi" id="bn-nutri" onclick="sw('nutri')"><span>🥗</span><p>Nutrição</p></div>
+  <div class="bi" id="bn-tempo" onclick="sw('tempo')"><span>🌤</span><p>Tempo</p></div>
+  <div class="bi" id="bn-chat" onclick="sw('chat')"><span>✦</span><p>Claude</p></div>
+</nav>
+
+<script>
+// ── AQUÁRIO ANIMADO ──
+(function(){
+  // Raios de luz
+  const rc=document.getElementById('rays');
+  for(let i=0;i<8;i++){
+    const r=document.createElement('div');r.className='light-ray';
+    const w=1+Math.random()*3;
+    r.style.cssText='left:'+(5+i*12)+'%;height:'+(40+Math.random()*40)+'%;width:'+w+'px;--rs:'+(4+Math.random()*6)+'s;animation-delay:'+(Math.random()*6)+'s';
+    rc.appendChild(r);
+  }
+  // Bolhas
+  const bc=document.getElementById('bubbles');
+  for(let i=0;i<18;i++){
+    const b=document.createElement('div');b.className='bubble';
+    const sz=4+Math.random()*14;
+    b.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100)+'%;--rb:'+(8+Math.random()*14)+'s;animation-delay:'+(Math.random()*12)+'s;--rx:'+(Math.random()*40-20)+'px';
+    bc.appendChild(b);
+  }
+  // Partículas
+  const pc=document.getElementById('particles');
+  for(let i=0;i<25;i++){
+    const p=document.createElement('div');p.className='particle';
+    const sz=1+Math.random()*2.5;
+    p.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*80)+'%;--pf:'+(3+Math.random()*5)+'s;animation-delay:'+(Math.random()*5)+'s;--py:'+(-(10+Math.random()*20))+'px;opacity:'+(0.3+Math.random()*0.5);
+    pc.appendChild(p);
+  }
+})();
+
+// ── HEADER ──
+const now=new Date(),hr=now.getHours();
+document.getElementById('rTitle').textContent=hr<12?'Bom dia, Vitor':hr<18?'Boa tarde, Vitor':'Boa noite, Vitor';
+
+// ── NAV ──
+const screens=['rotina','remedios','financas','investimentos','corpo','nutri','tempo','chat'];
+function sw(name){
+  screens.forEach(s=>{document.getElementById('sc-'+s).classList.remove('on');document.getElementById('bn-'+s).classList.remove('on');});
+  document.querySelectorAll('.ntab').forEach((t,i)=>t.classList[screens[i]===name?'add':'remove']('on'));
+  document.getElementById('sc-'+name).classList.add('on');
+  document.getElementById('bn-'+name).classList.add('on');
+  if(name==='tempo')getWeather();
+  if(name==='investimentos')renderInv();
+}
+
+// ── ROTINA ──
+function ck(el){
+  el.querySelector('.chk').classList.toggle('done');
+  el.querySelector('.chk-txt').classList.toggle('done');
+  const all=document.querySelectorAll('.check-row').length,done=document.querySelectorAll('.chk.done').length;
+  const pct=Math.round(done/all*100);
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pTxt').textContent=done+' de '+all+' concluídos';
+  document.getElementById('rSub').textContent=done+' de '+all+' itens concluídos';
+}
+
+// ── REMÉDIOS ──
+function takeMed(id){const b=document.getElementById('mb-'+id);b.textContent='✓ Tomado';b.classList.add('taken');b.disabled=true;}
+
+// ── FINANÇAS ──
+let curTipo='saida',curCat='mercado',curVal=0,fins=[];
+const catLabels={mercado:'🛒 Mercado',restaurante:'🍽 Restaurante',transporte:'🚗 Transporte',saude:'💊 Saúde',lazer:'🎮 Lazer',outros:'📦 Outros'};
+const metas={viagem:{atual:0,meta:5000}};
+
+function selTipo(t){
+  curTipo=t;
+  ['saida','entrada','parcela'].forEach(x=>document.getElementById('tipo-'+x).className='tipo-btn'+(x===t?' sel-'+x:''));
+  document.getElementById('fParcelasRow').style.display=t==='parcela'?'block':'none';
+}
+selTipo('saida');
+
+function selCat(c){curCat=c;document.querySelectorAll('.qcat').forEach(el=>el.classList.remove('sel'));document.getElementById('qc-'+c).classList.add('sel');}
+function selVal(v){curVal=v;document.getElementById('fValCustom').value='';document.querySelectorAll('.qval-btn').forEach(b=>b.classList[parseFloat(b.textContent.replace('R$',''))===v?'add':'remove']('sel'));}
+function selValCustom(){curVal=parseFloat(document.getElementById('fValCustom').value)||0;document.querySelectorAll('.qval-btn').forEach(b=>b.classList.remove('sel'));}
+
+function addFin(){
+  if(!curVal||curVal<=0){return;}
+  const parc=parseInt(document.getElementById('fParcelasN').value)||1;
+  fins.unshift({desc:catLabels[curCat],val:curVal,tipo:curTipo,parc,date:now.toLocaleDateString('pt-BR')});
+  curVal=0;document.getElementById('fValCustom').value='';
+  document.querySelectorAll('.qval-btn').forEach(b=>b.classList.remove('sel'));
+  renderFin();
+}
+const fmt=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2});
+function renderFin(){
+  let ent=0,sai=0,parc=0;
+  fins.forEach(f=>{if(f.tipo==='entrada')ent+=f.val;else{sai+=f.val;if(f.tipo==='parcela')parc++;}});
+  document.getElementById('fSaldo').textContent=fmt(ent-sai);
+  document.getElementById('fGastos').textContent=fmt(sai);
+  document.getElementById('fEntradas').textContent=fmt(ent);
+  document.getElementById('fParcelas').textContent=parc;
+  const lista=document.getElementById('fLista');
+  lista.innerHTML=fins.length?fins.map(f=>'<div class="fin-row"><div class="fin-left"><div class="fin-desc">'+f.desc+'</div><div class="fin-cat">'+f.date+(f.tipo==='parcela'?' · '+f.parc+'x':'')+' · '+f.tipo+'</div></div><div class="fin-val '+(f.tipo==='entrada'?'pos':f.tipo==='parcela'?'par':'neg')+'">'+(f.tipo==='entrada'?'+':'-')+fmt(f.val)+'</div></div>').join(''):'<div style="font-size:12px;color:rgba(100,180,255,0.3);padding:6px 0">Nenhuma movimentação ainda.</div>';
+}
+function addMeta(id,metaVal){
+  const v=parseFloat(document.getElementById('madd-'+id).value);if(!v)return;
+  metas[id].atual=Math.min((metas[id].atual||0)+v,metaVal);
+  document.getElementById('madd-'+id).value='';
+  const pct=Math.round(metas[id].atual/metaVal*100);
+  document.getElementById('mpct-'+id).textContent=pct+'%';
+  document.getElementById('mfill-'+id).style.width=pct+'%';
+  document.getElementById('matual-'+id).textContent=metas[id].atual.toLocaleString('pt-BR',{minimumFractionDigits:2});
+}
+
+// ── INVESTIMENTOS ──
+const invCats=[
+  {id:'selic',icon:'🏦',name:'Tesouro Selic',sub:'Renda fixa · baixo risco',color:'rgba(80,200,140,.7)',val:0},
+  {id:'cdb',icon:'📋',name:'CDB / LCI / LCA',sub:'Renda fixa bancária',color:'rgba(80,180,255,.7)',val:0},
+  {id:'fii',icon:'🏢',name:'Fundos Imobiliários',sub:'FII · dividendos mensais',color:'rgba(255,180,60,.7)',val:0},
+  {id:'acoes',icon:'📊',name:'Ações',sub:'Renda variável · Bovespa',color:'rgba(220,100,80,.7)',val:0},
+  {id:'cripto',icon:'₿',name:'Criptomoedas',sub:'Bitcoin, ETH e outros',color:'rgba(255,160,40,.7)',val:0},
+  {id:'poupanca',icon:'💰',name:'Poupança',sub:'Liquidez imediata',color:'rgba(140,120,255,.7)',val:0},
+  {id:'prev',icon:'🔒',name:'Previdência Privada',sub:'PGBL / VGBL',color:'rgba(80,220,200,.7)',val:0},
+  {id:'outros',icon:'📦',name:'Outros',sub:'ETFs, fundos, etc.',color:'rgba(160,160,180,.6)',val:0},
+];
+
+function buildInvCats(){
+  const c=document.getElementById('invCats');
+  c.innerHTML=invCats.map(inv=>`
+    <div class="inv-cat" id="ic-${inv.id}">
+      <div class="inv-cat-top">
+        <div class="inv-cat-left">
+          <span class="inv-icon">${inv.icon}</span>
+          <div><div class="inv-name">${inv.name}</div><div class="inv-sub">${inv.sub}</div></div>
+        </div>
+        <div class="inv-val" id="iv-${inv.id}">${fmt(inv.val)}</div>
+      </div>
+      <div class="inv-bar"><div class="inv-fill" id="if-${inv.id}" style="width:0%;background:${inv.color}"></div></div>
+      <div class="inv-actions">
+        <input class="inv-inp" id="ii-${inv.id}" type="number" placeholder="Adicionar (R$)">
+        <button class="inv-add-btn" onclick="addInv('${inv.id}')">+ Aportar</button>
+        <button class="inv-rem-btn" onclick="remInv('${inv.id}')">−</button>
+      </div>
+    </div>
+  `).join('');
+}
+buildInvCats();
+
+function addInv(id){
+  const inp=document.getElementById('ii-'+id);
+  const v=parseFloat(inp.value);if(!v||v<=0)return;
+  const cat=invCats.find(c=>c.id===id);
+  cat.val=Math.max(0,cat.val+v);
+  inp.value='';renderInv();
+}
+function remInv(id){
+  const inp=document.getElementById('ii-'+id);
+  const v=parseFloat(inp.value);if(!v||v<=0)return;
+  const cat=invCats.find(c=>c.id===id);
+  cat.val=Math.max(0,cat.val-v);
+  inp.value='';renderInv();
+}
+function renderInv(){
+  const total=invCats.reduce((a,c)=>a+c.val,0);
+  const ativos=invCats.filter(c=>c.val>0).length;
+  document.getElementById('invTotal').textContent=fmt(total);
+  document.getElementById('invQtd').textContent=ativos;
+  invCats.forEach(inv=>{
+    document.getElementById('iv-'+inv.id).textContent=fmt(inv.val);
+    const pct=total>0?Math.round(inv.val/total*100):0;
+    document.getElementById('if-'+inv.id).style.width=pct+'%';
+  });
+  // Gráfico de barras
+  const chart=document.getElementById('invChart');
+  const ativos2=invCats.filter(c=>c.val>0);
+  if(!ativos2.length){chart.innerHTML='<div style="font-size:12px;color:rgba(100,180,255,0.3)">Adicione um aporte para ver o gráfico.</div>';return;}
+  const maxV=Math.max(...ativos2.map(c=>c.val));
+  chart.innerHTML='';
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:6px;align-items:flex-end;width:100%;height:60px';
+  ativos2.forEach(inv=>{
+    const col=document.createElement('div');
+    const h=Math.max(8,Math.round(inv.val/maxV*56));
+    col.innerHTML='<div style="height:'+h+'px;background:'+inv.color+';border-radius:4px 4px 0 0;transition:height .4s;cursor:pointer" title="'+inv.name+': '+fmt(inv.val)+'"></div><div class="inv-bar-lbl">'+inv.icon+'</div>';
+    col.style.flex='1';
+    wrap.appendChild(col);
+  });
+  chart.appendChild(wrap);
+}
+renderInv();
+
+// ── CORPO ──
+let pesoMetaVal=75;
+const dl=['D','S','T','Q','Q','S','S'];
+(function(){
+  const g=document.getElementById('evolGrid');
+  for(let i=27;i>=0;i--){
+    const d=document.createElement('div');d.className='evol-day'+(i===0?' today-d':'');
+    d.textContent=dl[(now.getDay()-i+28)%7];
+    d.onclick=function(){this.classList.toggle('done');};
+    g.appendChild(d);
+  }
+})();
+function savePeso(){const v=parseFloat(document.getElementById('pesoInp').value);if(!v)return;document.getElementById('pesoAtual').textContent=v.toFixed(1)+' kg';document.getElementById('pesoFalta').textContent=Math.max(0,v-pesoMetaVal).toFixed(1);document.getElementById('pesoInp').value='';}
+function savePesoMeta(){const v=parseFloat(document.getElementById('pesoMetaInp').value);if(!v)return;pesoMetaVal=v;document.getElementById('pesoMetaLbl').textContent=v.toFixed(1);document.getElementById('pesoMetaInp').value='';}
+let treinoItems=[];
+function addTreino(){const d=document.getElementById('treinoDesc').value.trim();if(!d)return;treinoItems.unshift(d);document.getElementById('treinoLog').innerHTML=treinoItems.map(t=>'<div style="padding:5px 0;border-bottom:.5px solid rgba(80,160,255,0.07);color:rgba(160,210,255,.75);font-size:12px">✓ '+t+'</div>').join('');document.getElementById('treinoDesc').value='';}
+
+// ── NUTRIÇÃO IA ──
+let kcalRef={cafe:0,almoco:0,lanche:0,jantar:0},calMetaVal=2000;
+function setCalMeta(){const v=parseInt(document.getElementById('calMetaInp').value);if(!v)return;calMetaVal=v;document.getElementById('calMeta').textContent=v;document.getElementById('calMetaInp').value='';updateCalRing();}
+async function iaCalc(ref){
+  const inp=document.getElementById('ri-'+ref);
+  const txt=inp.value.trim();if(!txt)return;
+  const itemsEl=document.getElementById('ritems-'+ref);
+  itemsEl.innerHTML='<div class="ia-loading">✦ calculando calorias...</div>';
+  const prompt='Calcule as calorias dos alimentos: "'+txt+'". Responda APENAS com JSON sem markdown: {"total":NUMBER,"items":[{"nome":"string","kcal":NUMBER}]}. Use porções médias brasileiras.';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const raw=data.content?.find(b=>b.type==='text')?.text||'{}';
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const total=parsed.total||0;
+    kcalRef[ref]=total;
+    document.getElementById('rt-'+ref).textContent=total+' kcal';
+    itemsEl.innerHTML=(parsed.items||[]).map(it=>'<div class="ref-item"><span>'+it.nome+'</span><span class="rik">'+it.kcal+' kcal</span></div>').join('');
+    updateCalRing();inp.value='';
+  }catch(e){itemsEl.innerHTML='<div class="ia-loading" style="color:rgba(255,110,90,.7)">Erro. Tente novamente.</div>';}
+}
+function updateCalRing(){
+  const total=Object.values(kcalRef).reduce((a,b)=>a+b,0);
+  document.getElementById('calTotal').textContent=total;
+  document.getElementById('calFalta').textContent=Math.max(0,calMetaVal-total);
+  document.getElementById('calArc').setAttribute('stroke-dashoffset',(364.4-(364.4*Math.min(total/calMetaVal,1))).toFixed(1));
+}
+
+// ── ÁGUA ──
+let aguaML=0;
+function buildAguaGrid(){
+  const g=document.getElementById('aguaGrid');g.innerHTML='';
+  const filled=Math.floor(aguaML/250);
+  for(let i=0;i<10;i++){
+    const c=document.createElement('div');c.className='agua-cup'+(i<filled?' filled':'');c.textContent='💧';
+    c.onclick=function(){aguaML=i<Math.floor(aguaML/250)?Math.max(0,aguaML-250):(i+1)*250;updateAgua();};
+    g.appendChild(c);
+  }
+}
+function addAgua(ml){aguaML=Math.min(2500,aguaML+ml);updateAgua();}
+function resetAgua(){aguaML=0;updateAgua();}
+function updateAgua(){document.getElementById('aguaML').textContent=aguaML+' ml';document.getElementById('aguaPct').textContent=Math.round(aguaML/2500*100)+'%';buildAguaGrid();}
+buildAguaGrid();
+
+// ── TEMPO ──
+async function getWeather(){
+  document.getElementById('tempoCity').textContent='Localizando...';
+  document.getElementById('tempoTemp').textContent='--°';
+  document.getElementById('tempoDesc').textContent='Obtendo dados...';
+  if(!navigator.geolocation){document.getElementById('tempoDesc').textContent='Geolocalização não disponível.';return;}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const{latitude:lat,longitude:lon}=pos.coords;
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1');
+      const d=await r.json();const cw=d.current_weather;
+      const codes={0:'☀️ Céu limpo',1:'🌤 Limpo',2:'⛅ Parcialmente nublado',3:'☁️ Nublado',45:'🌫 Névoa',51:'🌦 Chuvisco',61:'🌧 Chuva leve',63:'🌧 Chuva moderada',65:'🌧 Chuva forte',80:'🌦 Pancadas',95:'⛈ Tempestade'};
+      const max=d.daily?.temperature_2m_max?.[0]?.toFixed(0)||'--';
+      const min=d.daily?.temperature_2m_min?.[0]?.toFixed(0)||'--';
+      const chuva=d.daily?.precipitation_probability_max?.[0]||0;
+      document.getElementById('tempoCity').textContent='São Paulo · agora';
+      document.getElementById('tempoTemp').textContent=Math.round(cw.temperature)+'°C';
+      document.getElementById('tempoDesc').textContent=codes[cw.weathercode]||'—';
+      document.getElementById('tempoExtra').innerHTML='🌡 Máxima '+max+'° · Mínima '+min+'°<br>🌧 Chuva: '+chuva+'% de chance<br>💨 Vento: '+Math.round(cw.windspeed)+' km/h<br>'+(chuva>50?'☂️ Leve o guarda-chuva!':chuva>30?'🌂 Chance de chuva':'✅ Sem chuva prevista');
+    }catch(e){document.getElementById('tempoDesc').textContent='Erro ao carregar previsão.';}
+  },()=>{document.getElementById('tempoCity').textContent='São Paulo';document.getElementById('tempoDesc').textContent='Permita acesso à localização.';}); 
+}
+
+// ── CHAT IA ──
+const SYS='Você é o assistente pessoal "My Life Assistant" do Vitor. Ele mora em São Paulo, objetivo de perder peso, usa Jardiance, Creatina, Amoxilina e Prednisona, investe em renda fixa e variável. Responda em português, direto e prático. Máximo 2 parágrafos curtos. Sem introduções.';
+async function callAI(msg){
+  const msgs=document.getElementById('chatMsgs');
+  const ld=document.createElement('div');ld.className='m-load';ld.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(ld);msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:[{role:'user',content:msg}]})});
+    const data=await r.json();ld.remove();
+    const txt=data.content?.find(b=>b.type==='text')?.text||'Tente novamente.';
+    const ai=document.createElement('div');ai.className='m-ai';ai.textContent=txt;msgs.appendChild(ai);msgs.scrollTop=msgs.scrollHeight;
+  }catch(e){ld.remove();const ai=document.createElement('div');ai.className='m-ai';ai.textContent='Erro. Tente novamente.';msgs.appendChild(ai);}
+}
+function sendChat(){const inp=document.getElementById('chatIn'),v=inp.value.trim();if(!v)return;inp.value='';const msgs=document.getElementById('chatMsgs');const um=document.createElement('div');um.className='m-user';um.textContent=v;msgs.appendChild(um);msgs.scrollTop=msgs.scrollHeight;callAI(v);}
+function qSend(t){sw('chat');setTimeout(()=>{const msgs=document.getElementById('chatMsgs');const um=document.createElement('div');um.className='m-user';um.textContent=t;msgs.appendChild(um);msgs.scrollTop=msgs.scrollHeight;callAI(t);},100);}
+</script>
+</body>
+</html>
